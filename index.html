@@ -1,11 +1,363 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>행운의 로또 번호 추천</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 25px 15px;
+      font-family: Arial, "Malgun Gothic", sans-serif;
+      background: linear-gradient(135deg, #e0f2fe, #f5f3ff);
+      color: #1e293b;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 620px;
+      margin: 30px auto;
+      padding: 30px 22px;
+      background: white;
+      border-radius: 22px;
+      box-shadow: 0 15px 45px #33415520;
+      text-align: center;
+    }
+
+    .logo { font-size: 42px; }
+
+    h1 {
+      font-size: 28px;
+      margin: 10px 0;
+    }
+
+    .description {
+      color: #64748b;
+      line-height: 1.8;
+      font-size: 14px;
+      margin-bottom: 25px;
+    }
+
+    .game {
+      background: #f8fafc;
+      border-radius: 13px;
+      padding: 14px 10px;
+      margin-bottom: 10px;
+    }
+
+    .game-title {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 10px;
+      text-align: left;
+      padding-left: 5px;
+    }
+
+    .numbers {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ball {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 15px;
+      color: white;
+      animation: appear 0.25s ease both;
+    }
+
+    .yellow { background: #fbbf24; color: #422006; }
+    .blue   { background: #3b82f6; }
+    .red    { background: #ef4444; }
+    .gray   { background: #64748b; }
+    .green  { background: #10b981; }
+
+    @keyframes appear {
+      from { opacity: 0; transform: scale(0.6); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      padding: 15px;
+      border-radius: 11px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.2s;
+    }
+
+    .recommend-btn {
+      color: white;
+      background: #4f46e5;
+    }
+
+    .recommend-btn:hover { background: #4338ca; }
+
+    .copy-btn {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .copy-btn:hover { background: #cbd5e1; }
+
+    .history {
+      margin-top: 28px;
+      text-align: left;
+    }
+
+    .history h2 { font-size: 17px; }
+
+    .history-item {
+      padding: 12px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .history-item .numbers {
+      justify-content: flex-start;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .mini-ball {
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .notice {
+      margin-top: 25px;
+      color: #94a3b8;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    @media (max-width: 400px) {
+      .container { padding: 24px 12px; }
+      .ball { width: 35px; height: 35px; font-size: 13px; }
+      .numbers { gap: 5px; }
+    }
+  </style>
 </head>
+
 <body>
-    <h1>Hola. 안박사입니다.</h1>
+  <main class="container">
+    <div class="logo">🍀</div>
+    <h1>행운의 로또 번호</h1>
+    <p class="description">
+      버튼 한 번으로 추천 번호 5게임 생성!<br>
+      각 게임마다 숫자 6개를 무작위로 추천합니다.
+    </p>
+
+    <div id="results">
+      <p style="color:#94a3b8;font-size:14px;">
+        아래 버튼을 눌러 번호 5게임을 추천받으세요.
+      </p>
+    </div>
+
+    <button class="recommend-btn" onclick="recommendNumbers()">
+      🍀 로또 번호 5게임 추천받기
+    </button>
+
+    <button class="copy-btn" onclick="copyNumbers()">
+      📋 5게임 번호 전체 복사
+    </button>
+
+    <div class="history">
+      <h2>📌 최근 추천 기록</h2>
+      <div id="historyList">
+        <p style="color:#94a3b8;font-size:13px;">
+          추천 기록이 여기에 표시됩니다.
+        </p>
+      </div>
+    </div>
+
+    <p class="notice">
+      번호는 무작위로 생성되며 당첨을 보장하지 않습니다.<br>
+      모든 유효한 6개 번호 조합의 당첨 확률은 동일합니다.
+    </p>
+  </main>
+
+  <script>
+    let currentGames = [];
+    let history = [];
+
+    // 로또 번호 1게임 생성
+    function makeOneGame() {
+      const pool = Array.from(
+        { length: 45 },
+        (_, i) => i + 1
+      );
+
+      // Fisher-Yates 셔플
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      return pool.slice(0, 6).sort((a, b) => a - b);
+    }
+
+    // 버튼 클릭 시 5게임 생성
+    function recommendNumbers() {
+      currentGames = [];
+
+      for (let i = 0; i < 5; i++) {
+        currentGames.push(makeOneGame());
+      }
+
+      displayGames(currentGames);
+
+      // 추천 한 번을 기록 단위로 저장
+      history.unshift(currentGames.map(game => [...game]));
+      history = history.slice(0, 5);
+
+      displayHistory();
+    }
+
+    // 숫자별 공 색상
+    function getBallClass(number) {
+      if (number <= 10) return "yellow";
+      if (number <= 20) return "blue";
+      if (number <= 30) return "red";
+      if (number <= 40) return "gray";
+      return "green";
+    }
+
+    // 공 표시
+    function createBall(number, mini = false, delay = 0) {
+      const ball = document.createElement("span");
+      ball.className =
+        (mini ? "mini-ball " : "ball ") + getBallClass(number);
+      ball.textContent = number;
+
+      if (!mini) {
+        ball.style.animationDelay = delay + "s";
+      }
+
+      return ball;
+    }
+
+    // 5게임 모두 화면에 표시
+    function displayGames(games) {
+      const container = document.getElementById("results");
+      container.innerHTML = "";
+
+      games.forEach((numbers, index) => {
+        const game = document.createElement("div");
+        game.className = "game";
+
+        const title = document.createElement("div");
+        title.className = "game-title";
+        title.textContent = "GAME " + (index + 1);
+
+        const balls = document.createElement("div");
+        balls.className = "numbers";
+
+        numbers.forEach((number, ballIndex) => {
+          balls.appendChild(
+            createBall(number, false, ballIndex * 0.04)
+          );
+        });
+
+        game.appendChild(title);
+        game.appendChild(balls);
+        container.appendChild(game);
+      });
+    }
+
+    // 최근 추천 기록 표시
+    function displayHistory() {
+      const container = document.getElementById("historyList");
+      container.innerHTML = "";
+
+      history.forEach((games, index) => {
+        const item = document.createElement("div");
+        item.className = "history-item";
+
+        const title = document.createElement("strong");
+        title.textContent = "추천 " + (index + 1);
+        item.appendChild(title);
+
+        games.forEach((numbers, gameIndex) => {
+          const row = document.createElement("div");
+          row.style.marginTop = "8px";
+
+          const label = document.createElement("span");
+          label.textContent = (gameIndex + 1) + "게임 ";
+          label.style.fontSize = "12px";
+          label.style.color = "#64748b";
+          row.appendChild(label);
+
+          const balls = document.createElement("span");
+          balls.className = "numbers";
+          balls.style.display = "inline-flex";
+          balls.style.verticalAlign = "middle";
+
+          numbers.forEach(number => {
+            balls.appendChild(createBall(number, true));
+          });
+
+          row.appendChild(balls);
+          item.appendChild(row);
+        });
+
+        container.appendChild(item);
+      });
+    }
+
+    // 5게임 번호를 한꺼번에 복사
+    async function copyNumbers() {
+      if (currentGames.length === 0) {
+        alert("먼저 로또 번호를 추천받아 주세요!");
+        return;
+      }
+
+      const text = currentGames
+        .map((numbers, index) =>
+          (index + 1) + "게임: " + numbers.join(", ")
+        )
+        .join("\n");
+
+      try {
+        await navigator.clipboard.writeText(text);
+        alert("5게임 번호가 복사되었습니다!");
+      } catch (error) {
+        const input = document.createElement("textarea");
+        input.value = text;
+        input.style.position = "fixed";
+        input.style.opacity = "0";
+        document.body.appendChild(input);
+        input.select();
+
+        const copied = document.execCommand("copy");
+        input.remove();
+
+        alert(copied
+          ? "5게임 번호가 복사되었습니다!"
+          : "복사할 번호:\n" + text
+        );
+      }
+    }
+  </script>
 </body>
 </html>

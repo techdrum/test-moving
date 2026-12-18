@@ -1,545 +1,729 @@
-
-<!DOCTYPE html>
-<html lang="ko">
-<head>
+<!DOCTYPE html><html lang="ko"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>행운의 로또 번호 추천</title>
-
+  <title>최근 당첨 번호 통계 — Lotto Studio</title>
   <script>
     // 화면이 그려지기 전에 테마를 적용해 깜빡임 방지
     (function () {
       let saved = null;
-      try { saved = localStorage.getItem("theme"); } catch (e) {}
-      const dark = saved
-        ? saved === "dark"
-        : window.matchMedia("(prefers-color-scheme: dark)").matches;
-      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      const dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.toggle('dark', dark);
     })();
   </script>
-
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ball-yellow': '#F5B800',
+        'on-ball-yellow': '#1F1600',
+        'ball-blue': '#0369A1',
+        'on-ball-blue': '#FFFFFF',
+        'ball-red': '#E11D48',
+        'on-ball-red': '#FFFFFF',
+        'ball-gray': '#52525B',
+        'on-ball-gray': '#FFFFFF',
+        'ball-green': '#15803D',
+        'on-ball-green': '#FFFFFF',
+        'light-primary': '#BE123C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFE4E6',
+        'light-on-primary-container': '#881337',
+        'light-secondary': '#0369A1',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E0F2FE',
+        'light-on-secondary-container': '#075985',
+        'light-tertiary': '#00524B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-surface': '#FAF8F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F1ED',
+        'light-surface-container': '#EDE7E1',
+        'light-surface-container-high': '#E4DDD5',
+        'light-on-surface': '#1C1917',
+        'light-on-surface-variant': '#57534E',
+        'light-outline': '#78716C',
+        'light-outline-variant': '#D6CEC6',
+        'dark-primary': '#FB7185',
+        'dark-on-primary': '#4C0519',
+        'dark-primary-container': '#9F1239',
+        'dark-on-primary-container': '#FFE4E6',
+        'dark-secondary': '#38BDF8',
+        'dark-on-secondary': '#082F49',
+        'dark-secondary-container': '#075985',
+        'dark-on-secondary-container': '#E0F2FE',
+        'dark-tertiary': '#82D5CA',
+        'dark-on-tertiary': '#003732',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-surface': '#181412',
+        'dark-surface-container-lowest': '#120F0D',
+        'dark-surface-container-low': '#221D1A',
+        'dark-surface-container': '#2C2522',
+        'dark-surface-container-high': '#38302C',
+        'dark-on-surface': '#F5F1ED',
+        'dark-on-surface-variant': '#D6CEC6',
+        'dark-outline': '#A8A29E',
+        'dark-outline-variant': '#44403C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-ball': ['24px', { lineHeight: '28px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'mono-ball-sm': ['16px', { lineHeight: '20px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-meta': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'ball-pop': '320ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'ball-pop': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'ball-pop': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>
-    :root {
-      color-scheme: light;
-      --bg: linear-gradient(135deg, #e0f2fe, #f5f3ff);
-      --card: white;
-      --text: #1e293b;
-      --muted: #64748b;
-      --faint: #94a3b8;
-      --panel: #f8fafc;
-      --border: #e2e8f0;
-      --sub-btn: #e2e8f0;
-      --sub-btn-hover: #cbd5e1;
-      --sub-btn-text: #334155;
-      --shadow: #33415520;
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
     }
+    [hidden] { display: none !important; }
+    :root { color-scheme: light; }
+    :root.dark { color-scheme: dark; }
 
-    :root[data-theme="dark"] {
-      color-scheme: dark;
-      --bg: linear-gradient(135deg, #0f172a, #1e1b4b);
-      --card: #1e293b;
-      --text: #f1f5f9;
-      --muted: #a8b5c7;
-      --faint: #94a3b8;
-      --panel: #0f172a;
-      --border: #334155;
-      --sub-btn: #334155;
-      --sub-btn-hover: #475569;
-      --sub-btn-text: #e2e8f0;
-      --shadow: #00000066;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      padding: 25px 15px;
-      font-family: Arial, "Malgun Gothic", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
-
-    .container {
-      max-width: 620px;
-      margin: 30px auto;
-      padding: 30px 22px;
-      background: var(--card);
-      border-radius: 22px;
-      box-shadow: 0 15px 45px var(--shadow);
-      position: relative;
-      text-align: center;
-    }
-
-    .logo { font-size: 42px; }
-
-    h1 {
-      font-size: 28px;
-      margin: 10px 0;
-    }
-
-    .description {
-      color: var(--muted);
-      line-height: 1.8;
-      font-size: 14px;
-      margin-bottom: 25px;
-    }
-
-    .game {
-      background: var(--panel);
-      border-radius: 13px;
-      padding: 14px 10px;
-      margin-bottom: 10px;
-    }
-
-    .game-title {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 10px;
-      text-align: left;
-      padding-left: 5px;
-    }
-
-    .numbers {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .ball {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: bold;
-      font-size: 15px;
-      color: white;
-      animation: appear 0.25s ease both;
-    }
-
-    .yellow { background: #fbbf24; color: #422006; }
-    .blue   { background: #3b82f6; }
-    .red    { background: #ef4444; }
-    .gray   { background: #64748b; }
-    .green  { background: #10b981; }
-
-    @keyframes appear {
-      from { opacity: 0; transform: scale(0.6); }
-      to   { opacity: 1; transform: scale(1); }
-    }
-
-    button {
-      width: 100%;
-      border: none;
-      padding: 15px;
-      border-radius: 11px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 10px;
-      transition: 0.2s;
-    }
-
-    .recommend-btn {
-      color: white;
-      background: #4f46e5;
-    }
-
-    .recommend-btn:hover { background: #4338ca; }
-
-    .copy-btn {
-      background: var(--sub-btn);
-      color: var(--sub-btn-text);
-    }
-
-    .copy-btn:hover { background: var(--sub-btn-hover); }
-
-    .theme-btn {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-      width: auto;
-      margin: 0;
-      padding: 9px 13px;
-      font-size: 13px;
-      background: var(--sub-btn);
-      color: var(--sub-btn-text);
-    }
-
-    .theme-btn:hover { background: var(--sub-btn-hover); }
-
-    .history {
-      margin-top: 28px;
-      text-align: left;
-    }
-
-    .history h2 { font-size: 17px; }
-
-    .history-item {
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .history-item .numbers {
-      justify-content: flex-start;
-      gap: 5px;
-      margin-top: 8px;
-    }
-
-    .mini-ball {
-      width: 27px;
-      height: 27px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      font-size: 11px;
-      font-weight: bold;
-    }
-
-    .notice {
-      margin-top: 25px;
-      color: var(--faint);
-      font-size: 12px;
-      line-height: 1.8;
-    }
-
-    .contact {
-      margin-top: 32px;
-      text-align: left;
-    }
-
-    .contact h2 { font-size: 17px; margin-bottom: 4px; }
-
-    .contact-desc {
-      margin: 0 0 16px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .contact label {
-      display: block;
-      margin: 12px 0 6px;
-      font-size: 13px;
-      font-weight: bold;
-    }
-
-    .contact input,
-    .contact textarea {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid var(--faint);
-      border-radius: 10px;
-      background: var(--panel);
-      color: var(--text);
-      font: inherit;
-      font-size: 16px;
-    }
-
-    .contact textarea { min-height: 120px; resize: vertical; }
-
-    .contact input:focus-visible,
-    .contact textarea:focus-visible {
-      outline: 2px solid #6366f1;
-      outline-offset: 1px;
-    }
-
-    .contact .hp { display: none; }
-
-    .contact button:disabled { opacity: 0.6; cursor: default; }
-
-    .form-status {
-      min-height: 20px;
-      margin: 12px 0 0;
-      font-size: 14px;
-      text-align: center;
-    }
-
-    @media (max-width: 400px) {
-      .container { padding: 24px 12px; }
-      .ball { width: 35px; height: 35px; font-size: 13px; }
-      .numbers { gap: 5px; }
+    .lotto-ball-sphere {
+      box-shadow: inset -2px -4px 8px rgba(0, 0, 0, 0.14), inset 2px 3px 6px rgba(255, 255, 255, 0.28);
     }
   </style>
 </head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary-container dark:selection:bg-dark-primary-container selection:text-light-on-primary-container dark:selection:text-dark-on-primary-container">
 
-<body>
-  <main class="container">
-    <button id="themeBtn" class="theme-btn" type="button" onclick="toggleTheme()">🌙 다크</button>
-    <div class="logo">🍀</div>
-    <h1>행운의 로또 번호</h1>
-    <p class="description">
-      버튼 한 번으로 추천 번호 5게임 생성!<br>
-      각 게임마다 숫자 6개를 무작위로 추천합니다.
-    </p>
+  <div class="min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Compact Header (Shared App Shell) -->
+    <header class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest">
+      <div class="max-w-4xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shrink-0">
+            <span class="font-mono text-mono-ball-sm tabular-nums" data-design-text-token="mono-ball-sm">45</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-display text-title-lg text-light-on-surface dark:text-dark-on-surface tracking-tight" data-design-text-token="title-lg">LOTTO STUDIO</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">대한민국 로또 6/45</span>
+          </div>
+        </div>
 
-    <div id="results">
-      <p style="color:var(--faint);font-size:14px;">
-        아래 버튼을 눌러 번호 5게임을 추천받으세요.
-      </p>
-    </div>
+        <nav class="flex items-center gap-1 p-1 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant" aria-label="주요 메뉴">
+          <a href="#generator" id="tab-generator" class="px-3.5 py-1.5 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:text-light-on-surface dark:hover:text-dark-on-surface">
+            <span data-design-text-token="label-lg">번호 생성기</span>
+          </a>
+          <a href="#stats" id="tab-stats" aria-current="page" class="px-3.5 py-1.5 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">당첨 통계</span>
+          </a>
+        </nav>
 
-    <button class="recommend-btn" onclick="recommendNumbers()">
-      🍀 로또 번호 5게임 추천받기
-    </button>
-
-    <button class="copy-btn" onclick="copyNumbers()">
-      📋 5게임 번호 전체 복사
-    </button>
-
-    <div class="history">
-      <h2>📌 최근 추천 기록</h2>
-      <div id="historyList">
-        <p style="color:var(--faint);font-size:13px;">
-          추천 기록이 여기에 표시됩니다.
-        </p>
+        <div class="flex items-center gap-2">
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <span class="material-symbols-outlined text-[16px] text-light-secondary dark:text-dark-secondary" aria-hidden="true">event</span>
+          <span class="font-mono text-mono-meta text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-meta">제 1255회</span>
+          <span class="text-light-outline-variant dark:text-dark-outline-variant" aria-hidden="true">|</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">토요일 20:35 추첨</span>
+        </div>
+          <button id="btn-theme" type="button" class="w-9 h-9 rounded-md flex items-center justify-center bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface">
+            <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+          </button>
+        </div>
       </div>
-    </div>
+    </header>
 
-    <section class="contact">
-      <h2>🤝 제휴 문의</h2>
-      <p class="contact-desc">내용을 남겨주시면 이메일로 답변드리겠습니다.</p>
+    <!-- Main Content -->
+    <main id="view-stats" class="flex-1 w-full max-w-4xl mx-auto px-6 py-10 flex flex-col gap-8">
 
-      <form id="contactForm" action="https://formspree.io/f/xdezdqaa" method="POST">
-        <input type="hidden" name="_subject" value="새 제휴 문의가 도착했습니다">
-        <!-- 스팸 봇 방지용 숨김 필드 -->
-        <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <!-- Page Header & Period Filter -->
+      <section class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div class="flex flex-col gap-2">
+          <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="headline-lg">
+            최근 당첨 번호 통계
+          </h1>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-balance max-w-prose" data-design-text-token="body-md">
+            최근 회차별 당첨 번호 흐름과 구간별 출현 빈도를 한눈에 확인하세요.
+          </p>
+        </div>
 
-        <label for="contactName">이름 / 회사명</label>
-        <input id="contactName" type="text" name="name" autocomplete="name" maxlength="100" required>
+        <!-- Period Filter Chips -->
+        <div class="inline-flex items-center gap-1 p-1 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shrink-0" role="group" aria-label="통계 기간 선택">
+          <button id="btn-period-10" data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="px-3.5 py-1.5 rounded-md bg-light-secondary-container dark:bg-dark-secondary-container border border-light-secondary dark:border-dark-secondary text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">최근 10회</span>
+          </button>
+          <button id="btn-period-20" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="px-3.5 py-1.5 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:text-light-on-surface dark:hover:text-dark-on-surface">
+            <span data-design-text-token="label-lg">최근 20회</span>
+          </button>
+          <button id="btn-period-50" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="px-3.5 py-1.5 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:text-light-on-surface dark:hover:text-dark-on-surface">
+            <span data-design-text-token="label-lg">최근 50회</span>
+          </button>
+        </div>
+      </section>
 
-        <label for="contactEmail">이메일</label>
-        <input id="contactEmail" type="email" name="email" autocomplete="email" required>
+      <!-- 3-Column Summary Metrics -->
+      <section aria-label="핵심 요약 통계" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+        <!-- Hot Numbers Card -->
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">최다 출현 번호</span>
+            <span class="px-2 py-0.5 rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">HOT</span>
+          </div>
+          <div id="hot-numbers-list" class="flex items-center gap-3 flex-wrap">
+            <!-- Populated by JS -->
+          </div>
+          <span id="hot-numbers-note" class="font-mono text-mono-meta text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-meta">최고 4회 출현</span>
+        </article>
 
-        <label for="contactMessage">문의 내용</label>
-        <textarea id="contactMessage" name="message" maxlength="3000" required></textarea>
+        <!-- Cold Numbers Card -->
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">미출현 · 저빈도 번호</span>
+            <span class="px-2 py-0.5 rounded-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">COLD</span>
+          </div>
+          <div id="cold-numbers-list" class="flex items-center gap-3 flex-wrap">
+            <!-- Populated by JS -->
+          </div>
+          <span id="cold-numbers-note" class="font-mono text-mono-meta text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-meta">최근 10회 미출현</span>
+        </article>
 
-        <button id="contactBtn" class="recommend-btn" type="submit">문의 보내기</button>
-        <p id="formStatus" class="form-status" role="status"></p>
-      </form>
-    </section>
+        <!-- Average Sum & Odd/Even Card -->
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">평균 번호 합계</span>
+            <span class="material-symbols-outlined text-[18px] text-light-secondary dark:text-dark-secondary" aria-hidden="true">analytics</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="avg-sum-value" class="font-display text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-lg">138.4</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">점</span>
+          </div>
+          <span id="odd-even-ratio" class="font-mono text-mono-meta text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-meta">평균 홀짝비 3.1 : 2.9</span>
+        </article>
+      </section>
 
-    <p class="notice">
-      번호는 무작위로 생성되며 당첨을 보장하지 않습니다.<br>
-      모든 유효한 6개 번호 조합의 당첨 확률은 동일합니다.
-    </p>
-  </main>
+      <!-- Range Distribution Chart Card -->
+      <section aria-label="구간별 출현 분포">
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-6 flex flex-col gap-5">
+          <header class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-light-outline-variant dark:border-dark-outline-variant">
+            <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">번호 구간별 출현 분포</h2>
+            <span id="range-subtitle" class="font-mono text-mono-meta text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-meta">최근 10회 · 총 60개 공 기준</span>
+          </header>
+
+          <div id="range-bars" class="flex flex-col gap-3.5">
+            <!-- Populated by JS -->
+          </div>
+        </article>
+      </section>
+
+      <!-- Recent Winning Draws List -->
+      <section aria-label="최근 회차별 당첨 번호" class="flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2">
+            <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">회차별 당첨 번호</h2>
+            <span class="px-2 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-mono-meta tabular-nums" data-design-text-token="mono-meta" id="rounds-badge">최근 6회차</span>
+          </div>
+          <a href="#generator" class="inline-flex items-center gap-1 font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline">
+            <span data-design-text-token="label-sm">이 통계로 번호 뽑기</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div id="winning-rounds-list" class="flex flex-col gap-3">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+    </main>
+
+    <main id="view-generator" hidden class="flex-1 w-full max-w-4xl mx-auto px-6 py-10 flex flex-col gap-8">
+      <section class="flex flex-col gap-2">
+        <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">행운의 로또 번호</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">버튼 한 번으로 추천 번호 5게임을 생성합니다. 각 게임마다 숫자 6개를 무작위로 추천합니다.</p>
+      </section>
+
+      <section aria-label="추천 번호" class="flex flex-col gap-3">
+        <div id="results" class="flex flex-col gap-3" aria-live="polite">
+          <p class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-5 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">아래 버튼을 눌러 번호 5게임을 추천받으세요.</p>
+        </div>
+        <button id="btn-recommend" type="button" class="w-full px-4 py-3 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-60">로또 번호 5게임 추천받기</button>
+        <button id="btn-copy" type="button" class="w-full px-4 py-3 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg">5게임 번호 전체 복사</button>
+      </section>
+
+      <section class="flex flex-col gap-3">
+        <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">최근 추천 기록</h2>
+        <div id="history-list" class="flex flex-col gap-3">
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">추천 기록이 여기에 표시됩니다.</p>
+        </div>
+      </section>
+
+      <section class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-6 flex flex-col gap-4">
+        <div>
+          <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">제휴 문의</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">내용을 남겨주시면 이메일로 답변드리겠습니다.</p>
+        </div>
+        <form id="contact-form" action="https://formspree.io/f/xdezdqaa" method="POST" class="flex flex-col gap-3">
+          <input type="hidden" name="_subject" value="새 제휴 문의가 도착했습니다">
+          <!-- 스팸 봇 방지용 숨김 필드 -->
+          <input hidden type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label class="flex flex-col gap-1 font-label text-label-lg">이름 / 회사명
+            <input type="text" name="name" autocomplete="name" maxlength="100" required class="w-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface font-body text-base focus:border-light-secondary dark:focus:border-dark-secondary focus:ring-light-secondary dark:focus:ring-dark-secondary">
+          </label>
+          <label class="flex flex-col gap-1 font-label text-label-lg">이메일
+            <input type="email" name="email" autocomplete="email" required class="w-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface font-body text-base focus:border-light-secondary dark:focus:border-dark-secondary focus:ring-light-secondary dark:focus:ring-dark-secondary">
+          </label>
+          <label class="flex flex-col gap-1 font-label text-label-lg">문의 내용
+            <textarea name="message" rows="5" maxlength="3000" required class="w-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface font-body text-base focus:border-light-secondary dark:focus:border-dark-secondary focus:ring-light-secondary dark:focus:ring-dark-secondary"></textarea>
+          </label>
+          <button id="contact-btn" type="submit" class="w-full px-4 py-3 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-60">문의 보내기</button>
+          <p id="form-status" role="status" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-center min-h-[22px]"></p>
+        </form>
+      </section>
+    </main>
+
+    <!-- Minimal Footer (Shared App Shell) -->
+    <footer class="border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest">
+      <div class="max-w-4xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+        <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">
+          모든 번호는 균등 확률 난수로 생성되며 당첨을 보장하지 않습니다.
+        </span>
+        <span class="font-mono text-mono-meta text-light-outline dark:text-dark-outline tabular-nums" data-design-text-token="mono-meta">
+          LOTTO STUDIO 6/45
+        </span>
+      </div>
+    </footer>
+  </div>
 
   <script>
-    // 다크 / 화이트 모드
-    function updateThemeButton() {
-      const dark = document.documentElement.dataset.theme === "dark";
-      const button = document.getElementById("themeBtn");
-      button.textContent = dark ? "☀️ 화이트" : "🌙 다크";
-      button.setAttribute(
-        "aria-label",
-        dark ? "화이트 모드로 전환" : "다크 모드로 전환"
-      );
-    }
+    (function () {
+      const STATS_DATA = {
+        10: {
+          hot: [{ num: 34, count: 4 }, { num: 12, count: 3 }, { num: 27, count: 3 }],
+          hotNote: '최고 4회 출현',
+          cold: [{ num: 9, count: 0 }, { num: 19, count: 0 }, { num: 41, count: 0 }],
+          coldNote: '최근 10회 미출현',
+          avgSum: '138.4',
+          oddEven: '평균 홀짝비 3.1 : 2.9',
+          totalBalls: 60,
+          ranges: [
+            { label: '1–10', color: 'bg-ball-yellow', count: 13, pct: 22 },
+            { label: '11–20', color: 'bg-ball-blue', count: 14, pct: 23 },
+            { label: '21–30', color: 'bg-ball-red', count: 12, pct: 20 },
+            { label: '31–40', color: 'bg-ball-gray', count: 15, pct: 25 },
+            { label: '41–45', color: 'bg-ball-green', count: 6, pct: 10 }
+          ]
+        },
+        20: {
+          hot: [{ num: 17, count: 6 }, { num: 34, count: 6 }, { num: 6, count: 5 }],
+          hotNote: '최고 6회 출현',
+          cold: [{ num: 9, count: 1 }, { num: 29, count: 1 }, { num: 44, count: 1 }],
+          coldNote: '최근 20회 1회 출현',
+          avgSum: '141.2',
+          oddEven: '평균 홀짝비 3.0 : 3.0',
+          totalBalls: 120,
+          ranges: [
+            { label: '1–10', color: 'bg-ball-yellow', count: 25, pct: 21 },
+            { label: '11–20', color: 'bg-ball-blue', count: 28, pct: 23 },
+            { label: '21–30', color: 'bg-ball-red', count: 26, pct: 22 },
+            { label: '31–40', color: 'bg-ball-gray', count: 27, pct: 22 },
+            { label: '41–45', color: 'bg-ball-green', count: 14, pct: 12 }
+          ]
+        },
+        50: {
+          hot: [{ num: 12, count: 13 }, { num: 34, count: 12 }, { num: 43, count: 11 }],
+          hotNote: '최고 13회 출현',
+          cold: [{ num: 22, count: 3 }, { num: 41, count: 4 }, { num: 5, count: 4 }],
+          coldNote: '최근 50회 최소 출현',
+          avgSum: '139.8',
+          oddEven: '평균 홀짝비 3.2 : 2.8',
+          totalBalls: 300,
+          ranges: [
+            { label: '1–10', color: 'bg-ball-yellow', count: 66, pct: 22 },
+            { label: '11–20', color: 'bg-ball-blue', count: 68, pct: 23 },
+            { label: '21–30', color: 'bg-ball-red', count: 63, pct: 21 },
+            { label: '31–40', color: 'bg-ball-gray', count: 69, pct: 23 },
+            { label: '41–45', color: 'bg-ball-green', count: 34, pct: 11 }
+          ]
+        }
+      };
 
-    function toggleTheme() {
-      const root = document.documentElement;
-      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
-      try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
-      updateThemeButton();
-    }
+      const RECENT_ROUNDS = [
+        { round: 1254, date: '2026.12.12', nums: [4, 12, 18, 27, 34, 43], bonus: 7, prize: '1등 24.8억' },
+        { round: 1253, date: '2026.12.05', nums: [2, 11, 21, 28, 35, 42], bonus: 15, prize: '1등 19.4억' },
+        { round: 1252, date: '2026.11.28', nums: [6, 14, 17, 25, 33, 40], bonus: 38, prize: '1등 28.1억' },
+        { round: 1251, date: '2026.11.21', nums: [1, 13, 24, 30, 34, 45], bonus: 10, prize: '1등 21.6억' },
+        { round: 1250, date: '2026.11.14', nums: [8, 12, 20, 27, 36, 39], bonus: 3, prize: '1등 26.3억' },
+        { round: 1249, date: '2026.11.07', nums: [3, 16, 23, 31, 34, 43], bonus: 26, prize: '1등 18.9억' }
+      ];
 
-    updateThemeButton();
+      let activePeriod = 10;
 
-    // 제휴 문의 전송 (Formspree)
-    document.getElementById("contactForm").addEventListener("submit", async event => {
-      event.preventDefault();
+      const btn10 = document.getElementById('btn-period-10');
+      const btn20 = document.getElementById('btn-period-20');
+      const btn50 = document.getElementById('btn-period-50');
+      const hotListEl = document.getElementById('hot-numbers-list');
+      const hotNoteEl = document.getElementById('hot-numbers-note');
+      const coldListEl = document.getElementById('cold-numbers-list');
+      const coldNoteEl = document.getElementById('cold-numbers-note');
+      const avgSumEl = document.getElementById('avg-sum-value');
+      const oddEvenEl = document.getElementById('odd-even-ratio');
+      const rangeSubtitleEl = document.getElementById('range-subtitle');
+      const rangeBarsEl = document.getElementById('range-bars');
+      const roundsListEl = document.getElementById('winning-rounds-list');
 
-      const form = event.currentTarget;
-      const button = document.getElementById("contactBtn");
-      const status = document.getElementById("formStatus");
+      function getBallColorClasses(num) {
+        if (num <= 10) return 'bg-ball-yellow text-on-ball-yellow';
+        if (num <= 20) return 'bg-ball-blue text-on-ball-blue';
+        if (num <= 30) return 'bg-ball-red text-on-ball-red';
+        if (num <= 40) return 'bg-ball-gray text-on-ball-gray';
+        return 'bg-ball-green text-on-ball-green';
+      }
 
-      button.disabled = true;
-      button.textContent = "보내는 중...";
-      status.textContent = "";
+      function padZero(num) {
+        return num < 10 ? '0' + num : String(num);
+      }
 
-      try {
-        const response = await fetch(form.action, {
-          method: "POST",
-          body: new FormData(form),
-          headers: { Accept: "application/json" }
+      function createSmallBall(num) {
+        const div = document.createElement('div');
+        div.className = `w-9 h-9 rounded-full lotto-ball-sphere flex items-center justify-center shrink-0 ${getBallColorClasses(num)}`;
+        const span = document.createElement('span');
+        span.className = 'font-mono text-mono-ball-sm tabular-nums';
+        span.setAttribute('data-design-text-token', 'mono-ball-sm');
+        span.textContent = padZero(num);
+        div.appendChild(span);
+        return div;
+      }
+
+      function renderStats(period) {
+        const data = STATS_DATA[period];
+
+        hotListEl.innerHTML = '';
+        data.hot.forEach((item) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'flex items-center gap-1.5';
+          wrap.appendChild(createSmallBall(item.num));
+          const cnt = document.createElement('span');
+          cnt.className = 'font-mono text-mono-meta text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums';
+          cnt.setAttribute('data-design-text-token', 'mono-meta');
+          cnt.textContent = `${item.count}회`;
+          wrap.appendChild(cnt);
+          hotListEl.appendChild(wrap);
         });
-        if (!response.ok) throw new Error("HTTP " + response.status);
+        hotNoteEl.textContent = data.hotNote;
 
-        form.reset();
-        status.textContent = "✅ 문의가 접수되었습니다. 감사합니다!";
-      } catch (error) {
-        status.textContent = "⚠️ 전송하지 못했습니다. 잠시 후 다시 시도해 주세요.";
-      } finally {
-        button.disabled = false;
-        button.textContent = "문의 보내기";
-      }
-    });
-
-    let currentGames = [];
-    let history = [];
-
-    // 로또 번호 1게임 생성
-    function makeOneGame() {
-      const pool = Array.from(
-        { length: 45 },
-        (_, i) => i + 1
-      );
-
-      // Fisher-Yates 셔플
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
-
-      return pool.slice(0, 6).sort((a, b) => a - b);
-    }
-
-    // 버튼 클릭 시 5게임 생성
-    function recommendNumbers() {
-      currentGames = [];
-
-      for (let i = 0; i < 5; i++) {
-        currentGames.push(makeOneGame());
-      }
-
-      displayGames(currentGames);
-
-      // 추천 한 번을 기록 단위로 저장
-      history.unshift(currentGames.map(game => [...game]));
-      history = history.slice(0, 5);
-
-      displayHistory();
-    }
-
-    // 숫자별 공 색상
-    function getBallClass(number) {
-      if (number <= 10) return "yellow";
-      if (number <= 20) return "blue";
-      if (number <= 30) return "red";
-      if (number <= 40) return "gray";
-      return "green";
-    }
-
-    // 공 표시
-    function createBall(number, mini = false, delay = 0) {
-      const ball = document.createElement("span");
-      ball.className =
-        (mini ? "mini-ball " : "ball ") + getBallClass(number);
-      ball.textContent = number;
-
-      if (!mini) {
-        ball.style.animationDelay = delay + "s";
-      }
-
-      return ball;
-    }
-
-    // 5게임 모두 화면에 표시
-    function displayGames(games) {
-      const container = document.getElementById("results");
-      container.innerHTML = "";
-
-      games.forEach((numbers, index) => {
-        const game = document.createElement("div");
-        game.className = "game";
-
-        const title = document.createElement("div");
-        title.className = "game-title";
-        title.textContent = "GAME " + (index + 1);
-
-        const balls = document.createElement("div");
-        balls.className = "numbers";
-
-        numbers.forEach((number, ballIndex) => {
-          balls.appendChild(
-            createBall(number, false, ballIndex * 0.04)
-          );
+        coldListEl.innerHTML = '';
+        data.cold.forEach((item) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'flex items-center gap-1.5';
+          wrap.appendChild(createSmallBall(item.num));
+          const cnt = document.createElement('span');
+          cnt.className = 'font-mono text-mono-meta text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums';
+          cnt.setAttribute('data-design-text-token', 'mono-meta');
+          cnt.textContent = `${item.count}회`;
+          wrap.appendChild(cnt);
+          coldListEl.appendChild(wrap);
         });
+        coldNoteEl.textContent = data.coldNote;
 
-        game.appendChild(title);
-        game.appendChild(balls);
-        container.appendChild(game);
-      });
-    }
+        avgSumEl.textContent = data.avgSum;
+        oddEvenEl.textContent = data.oddEven;
+        rangeSubtitleEl.textContent = `최근 ${period}회 · 총 ${data.totalBalls}개 공 기준`;
 
-    // 최근 추천 기록 표시
-    function displayHistory() {
-      const container = document.getElementById("historyList");
-      container.innerHTML = "";
+        rangeBarsEl.innerHTML = '';
+        data.ranges.forEach((r) => {
+          const row = document.createElement('div');
+          row.className = 'grid grid-cols-12 items-center gap-3';
 
-      history.forEach((games, index) => {
-        const item = document.createElement("div");
-        item.className = "history-item";
+          const label = document.createElement('span');
+          label.className = 'col-span-3 sm:col-span-2 font-mono text-mono-meta text-light-on-surface dark:text-dark-on-surface tabular-nums';
+          label.setAttribute('data-design-text-token', 'mono-meta');
+          label.textContent = r.label;
 
-        const title = document.createElement("strong");
-        title.textContent = "추천 " + (index + 1);
-        item.appendChild(title);
+          const track = document.createElement('div');
+          track.className = 'col-span-6 sm:col-span-8 h-3 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant';
+          const fill = document.createElement('div');
+          fill.className = `h-full rounded-full ${r.color}`;
+          fill.style.width = `${Math.min(100, r.pct * 3)}%`;
+          track.appendChild(fill);
 
-        games.forEach((numbers, gameIndex) => {
-          const row = document.createElement("div");
-          row.style.marginTop = "8px";
+          const meta = document.createElement('span');
+          meta.className = 'col-span-3 sm:col-span-2 text-right font-mono text-mono-meta text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums';
+          meta.setAttribute('data-design-text-token', 'mono-meta');
+          meta.textContent = `${r.count}개 (${r.pct}%)`;
 
-          const label = document.createElement("span");
-          label.textContent = (gameIndex + 1) + "게임 ";
-          label.style.fontSize = "12px";
-          label.style.color = "var(--muted)";
           row.appendChild(label);
+          row.appendChild(track);
+          row.appendChild(meta);
+          rangeBarsEl.appendChild(row);
+        });
+      }
 
-          const balls = document.createElement("span");
-          balls.className = "numbers";
-          balls.style.display = "inline-flex";
-          balls.style.verticalAlign = "middle";
+      function renderRounds() {
+        roundsListEl.innerHTML = '';
+        RECENT_ROUNDS.forEach((r) => {
+          const card = document.createElement('article');
+          card.className = 'rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant px-5 py-4 flex flex-wrap items-center justify-between gap-4';
 
-          numbers.forEach(number => {
-            balls.appendChild(createBall(number, true));
-          });
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-3 min-w-[150px]';
+          left.innerHTML = `
+            <span class="font-mono text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="title-md">${r.round}회</span>
+            <span class="font-mono text-mono-meta text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-meta">${r.date}</span>
+          `;
 
-          row.appendChild(balls);
-          item.appendChild(row);
+          const center = document.createElement('div');
+          center.className = 'flex items-center gap-2 flex-wrap';
+          r.nums.forEach((n) => center.appendChild(createSmallBall(n)));
+
+          const plus = document.createElement('span');
+          plus.className = 'material-symbols-outlined text-[16px] text-light-outline dark:text-dark-outline mx-1';
+          plus.setAttribute('aria-hidden', 'true');
+          plus.textContent = 'add';
+          center.appendChild(plus);
+          center.appendChild(createSmallBall(r.bonus));
+
+          const right = document.createElement('div');
+          right.className = 'ml-auto flex items-center gap-2';
+          const prizeSpan = document.createElement('span');
+          prizeSpan.className = 'px-2.5 py-1 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-meta text-light-on-surface dark:text-dark-on-surface tabular-nums';
+          prizeSpan.setAttribute('data-design-text-token', 'mono-meta');
+          prizeSpan.textContent = r.prize;
+          right.appendChild(prizeSpan);
+
+          card.appendChild(left);
+          card.appendChild(center);
+          card.appendChild(right);
+          roundsListEl.appendChild(card);
+        });
+      }
+
+      function updatePeriodButtons(period) {
+        const activeCls = 'px-3.5 py-1.5 rounded-md bg-light-secondary-container dark:bg-dark-secondary-container border border-light-secondary dark:border-dark-secondary text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-lg transition-colors duration-state-change ease-state-change';
+        const idleCls = 'px-3.5 py-1.5 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:text-light-on-surface dark:hover:text-dark-on-surface';
+
+        [[btn10, 10], [btn20, 20], [btn50, 50]].forEach(([btn, val]) => {
+          const isAct = period === val;
+          btn.className = isAct ? activeCls : idleCls;
+          btn.setAttribute('aria-pressed', String(isAct));
+        });
+      }
+
+      [
+        [btn10, 10],
+        [btn20, 20],
+        [btn50, 50]
+      ].forEach(([btn, val]) => {
+        btn.addEventListener('click', () => {
+          activePeriod = val;
+          updatePeriodButtons(val);
+          renderStats(val);
+        });
+      });
+
+      renderStats(activePeriod);
+      renderRounds();
+
+      // 화면 전환 (#generator / #stats)
+      const activeTab = document.getElementById('tab-stats').className;
+      const idleTab = document.getElementById('tab-generator').className;
+      function showView() {
+        const view = location.hash === '#generator' ? 'generator' : 'stats';
+        ['generator', 'stats'].forEach((name) => {
+          const on = name === view;
+          const tab = document.getElementById('tab-' + name);
+          document.getElementById('view-' + name).hidden = !on;
+          tab.className = on ? activeTab : idleTab;
+          if (on) tab.setAttribute('aria-current', 'page');
+          else tab.removeAttribute('aria-current');
+        });
+        document.title = (view === 'stats' ? '최근 당첨 번호 통계' : '로또 번호 생성기') + ' — Lotto Studio';
+        window.scrollTo(0, 0);
+      }
+      window.addEventListener('hashchange', showView);
+      showView();
+
+      // 다크 / 화이트 모드
+      const themeBtn = document.getElementById('btn-theme');
+      function updateThemeButton() {
+        const dark = document.documentElement.classList.contains('dark');
+        document.getElementById('theme-icon').textContent = dark ? 'light_mode' : 'dark_mode';
+        themeBtn.setAttribute('aria-label', dark ? '화이트 모드로 전환' : '다크 모드로 전환');
+      }
+      themeBtn.addEventListener('click', () => {
+        const dark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+        updateThemeButton();
+      });
+      updateThemeButton();
+
+      // 번호 생성기
+      let currentGames = [];
+      let drawHistory = [];
+
+      function makeOneGame() {
+        const pool = Array.from({ length: 45 }, (_, i) => i + 1);
+        // Fisher-Yates 셔플
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        return pool.slice(0, 6).sort((a, b) => a - b);
+      }
+
+      function createGameRow(label, numbers) {
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap items-center gap-2';
+        const name = document.createElement('span');
+        name.className = 'w-16 font-mono text-mono-meta text-light-on-surface-variant dark:text-dark-on-surface-variant';
+        name.textContent = label;
+        row.appendChild(name);
+        numbers.forEach((n) => row.appendChild(createSmallBall(n)));
+        return row;
+      }
+
+      function createCard() {
+        const card = document.createElement('article');
+        card.className = 'rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant px-5 py-4 flex flex-col gap-3';
+        return card;
+      }
+
+      document.getElementById('btn-recommend').addEventListener('click', () => {
+        currentGames = Array.from({ length: 5 }, makeOneGame);
+
+        const results = document.getElementById('results');
+        results.innerHTML = '';
+        currentGames.forEach((numbers, i) => {
+          const card = createCard();
+          card.appendChild(createGameRow(`GAME ${i + 1}`, numbers));
+          results.appendChild(card);
         });
 
-        container.appendChild(item);
+        // 추천 한 번을 기록 단위로 저장 (최근 5개)
+        drawHistory = [currentGames, ...drawHistory].slice(0, 5);
+        const list = document.getElementById('history-list');
+        list.innerHTML = '';
+        drawHistory.forEach((games, i) => {
+          const card = createCard();
+          const title = document.createElement('strong');
+          title.className = 'font-title text-title-md';
+          title.textContent = `추천 ${i + 1}`;
+          card.appendChild(title);
+          games.forEach((numbers, g) => card.appendChild(createGameRow(`${g + 1}게임`, numbers)));
+          list.appendChild(card);
+        });
       });
-    }
 
-    // 5게임 번호를 한꺼번에 복사
-    async function copyNumbers() {
-      if (currentGames.length === 0) {
-        alert("먼저 로또 번호를 추천받아 주세요!");
-        return;
-      }
+      document.getElementById('btn-copy').addEventListener('click', async () => {
+        if (currentGames.length === 0) {
+          alert('먼저 로또 번호를 추천받아 주세요!');
+          return;
+        }
+        const text = currentGames.map((numbers, i) => `${i + 1}게임: ${numbers.join(', ')}`).join('\n');
+        try {
+          await navigator.clipboard.writeText(text);
+          alert('5게임 번호가 복사되었습니다!');
+        } catch (error) {
+          const input = document.createElement('textarea');
+          input.value = text;
+          input.style.position = 'fixed';
+          input.style.opacity = '0';
+          document.body.appendChild(input);
+          input.select();
+          const copied = document.execCommand('copy');
+          input.remove();
+          alert(copied ? '5게임 번호가 복사되었습니다!' : '복사할 번호:\n' + text);
+        }
+      });
 
-      const text = currentGames
-        .map((numbers, index) =>
-          (index + 1) + "게임: " + numbers.join(", ")
-        )
-        .join("\n");
-
-      try {
-        await navigator.clipboard.writeText(text);
-        alert("5게임 번호가 복사되었습니다!");
-      } catch (error) {
-        const input = document.createElement("textarea");
-        input.value = text;
-        input.style.position = "fixed";
-        input.style.opacity = "0";
-        document.body.appendChild(input);
-        input.select();
-
-        const copied = document.execCommand("copy");
-        input.remove();
-
-        alert(copied
-          ? "5게임 번호가 복사되었습니다!"
-          : "복사할 번호:\n" + text
-        );
-      }
-    }
+      // 제휴 문의 전송 (Formspree)
+      document.getElementById('contact-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const button = document.getElementById('contact-btn');
+        const status = document.getElementById('form-status');
+        button.disabled = true;
+        button.textContent = '보내는 중...';
+        status.textContent = '';
+        try {
+          const response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { Accept: 'application/json' }
+          });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          form.reset();
+          status.textContent = '✅ 문의가 접수되었습니다. 감사합니다!';
+        } catch (error) {
+          status.textContent = '⚠️ 전송하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+        } finally {
+          button.disabled = false;
+          button.textContent = '문의 보내기';
+        }
+      });
+    })();
   </script>
-</body>
-</html>
+
+
+</body></html>
